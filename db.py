@@ -19,11 +19,26 @@ def init_db():
                    );
 
                    """)
+    conn.commit()
+    conn.close()
     
     
-for conn in get_conn:
-    cursor = conn.cursor()
-    
-
 if __name__ == '__main__':
     init_db()
+    
+    conn = get_conn()
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO menu (name, price, is_available) VALUES (?, ?, ?)", ('pizza', 10.99, 1))
+    conn.commit()
+    conn.close()
+
+    conn = get_conn()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM menu")
+    results = cursor.fetchall()
+    for i in results:
+        print(i)
+    conn.close()
+    
+    
+    
