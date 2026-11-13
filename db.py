@@ -50,10 +50,11 @@ def init_db():
 def login():
     conn = connect()
     cursor = conn.cursor()
-    role = int(input("1.staff 2.customer(number):"))
+    role = int(input("1.customer 2.staff(number):"))
     if role == 1:
         name = input("enter your name: ")
-        return "customer"
+        cursor.execute
+        return f'{name}'
     elif role == 2:
         name = input("enter your name: ")
         passcode = input("enter your passcode: ")
@@ -72,6 +73,7 @@ def show_menu():
     names = cursor.fetchall()
     for name in names:
         print(f'{name[0]} {name[1]} - ${name[2]} - {"Available" if name[3] else "Not Available"}')
+        conn.close()
         
 def place_order(customer_name, items):
     conn = connect()
@@ -80,9 +82,9 @@ def place_order(customer_name, items):
         cursor.execute("INSERT INTO orders (customer_name) VALUES (?)", (customer_name,))
         order_id = cursor.lastrowid
         for menu_id, qty in items:
-            cursor.execute('SELECT price FROM menu WHERE id = ?' (menu_id))
+            cursor.execute('SELECT price FROM menu WHERE id = ?', (menu_id,))
             row = cursor.fetchone()
-            raise ValueError(f"ไม่มีเมนู id={menu_id}")
+            raise ValueError(f"we don't have {menu_id}")
         price = row[0]
         cursor.execute(
             'INSERT INTO order_items (id, order_id, menu_id, quantity, price_at_order),VALUES (?,?,?,?)',
@@ -92,7 +94,7 @@ def place_order(customer_name, items):
         return order_id
     except Exception as e:
         conn.rollback()
-        print('สั่งไม่สำเร็จ', e)
+        print("can't order ", e)
         return None
     finally:
         conn.close()
@@ -110,9 +112,27 @@ def view_my_order(order_id):
         pass
 
 #staff
-def add_menu(name, price):
-    pass
+def add_menu(addname, addprice):
+    conn = connect()
+    curser = conn.cursor()
+    curser.execute('INSERT INTO menu (name, price)'
+                   'VALUES(?,?)', (addname, addprice))
+    menu_added = curser
+    conn.commit()
+    print(f"เพิ่ม {addname} - ${addprice} สำเร็จ")
+    conn.close()
+
+def list_orders(status=None):
+    conn = connect()
+    curser = conn.cursor
+    curser.execute('SELETE * FROM orders WHERE id, customer_name, status, created_at', (status,))
+    lists = curser.fetchall()
+    for list in lists:
+        print(f'{list}')
+        conn.close()
     
+login()
+
 
 
         
