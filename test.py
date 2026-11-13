@@ -1,4 +1,4 @@
-from db import init_db, get_conn
+from db import init_db, connect
 
 
 
