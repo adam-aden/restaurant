@@ -106,18 +106,37 @@ def place_order(customer_name, items):
     finally:
         conn.close()
         
-def view_my_order(order_id):
+def view_my_order(order_id, print_it=True):
     conn = connect()
     cursur = conn.cursor()
     try:
-        cursur.execute('JOIN order_items FROM menu WHERE id=?', (order_id))
-        orders = cursur.fetchall()
-        for order in orders:
-            print(f'order: {order}')
-    
-    except ValueError:
-        pass
-
+        cursur.execute(
+            'SELECT id, custumer_name, status, created_at FROM orders WHERE id=?',
+            (order_id,)
+        )
+        order = cursur.fetchall()
+        if order is None:
+            return 'order not found'
+        
+        cursur.execute("""
+                       SELECT m.name, oi.quantity, oi.place_at_order
+                       FROM order_item oi
+                       JOIN menu m ON m.id = oi.menu id
+                       WHERE oi.order_id = ?
+                       ORDER BY oi.id
+                       """, (order_id))
+        items = cursur.fetchall()
+        total = sum(qty * price for _, qty, price in items)
+        print(f'======order{order[0]}======')
+        print(f'custumer {order[1]}')
+        print(f'status {order[2]}')
+        print(f'time {order[3]}')
+        print('list:')
+        for name, qty, price in items:
+            print(f'{name:<15} x {qty:<3} - {qty * price:<8.2f}$')
+        print("=" * 20)
+        print(f"{'total':<20} {total:<8.2f}$")
+            
 #staff
 def add_menu(addname, addprice):
     conn = connect()
@@ -158,6 +177,6 @@ def update_status(order_id, new_status):
     
 show_menu()
 
-place_order('adam', )
+view_my_order(1)
         
         
