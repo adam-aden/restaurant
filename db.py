@@ -50,21 +50,27 @@ def init_db():
 def login():
     conn = connect()
     cursor = conn.cursor()
-    role = int(input("1.customer 2.staff(number):"))
-    if role == 1:
-        name = input("enter your name: ")
-        cursor.execute
-        return f'{name}'
-    elif role == 2:
-        name = input("enter your name: ")
-        passcode = input("enter your passcode: ")
-        cursor.execute("SELECT * FROM staff WHERE passcode=?", (passcode,))
-        staff = cursor.fetchone()
-        if staff:
-            return "staff"
-    return "invalid"
-
-
+    try:
+        while True:
+            role = int(input("1.customer 2.staff(number):"))
+            if role not in (1, 2):
+                print("only 1 or 2")
+                continue
+        
+            if role == 1:
+                return 'custumer'
+            elif role == 2:
+                for attempt in range(3):
+                    passcode = input("enter your passcode: ")
+                    cursor.execute("SELECT * FROM staff WHERE passcode=?", (passcode,))
+                    staff = cursor.fetchone()
+                    if staff is not None:
+                        return "staff"
+                print(f"worng password {2 - attempt} left")
+            print("3 time now try again")
+    finally:
+        conn.close()
+            
 #custumer
 def show_menu():
     conn = connect()
@@ -84,12 +90,13 @@ def place_order(customer_name, items):
         for menu_id, qty in items:
             cursor.execute('SELECT price FROM menu WHERE id = ?', (menu_id,))
             row = cursor.fetchone()
-            raise ValueError(f"we don't have {menu_id}")
-        price = row[0]
-        cursor.execute(
-            'INSERT INTO order_items (id, order_id, menu_id, quantity, price_at_order),VALUES (?,?,?,?)',
-            (order_id, menu_id, qty, price)
-        )
+            if row is None:
+                raise ValueError(f"we don't have {menu_id}")
+            price = row[0]
+            cursor.execute(
+                'INSERT INTO order_items (order_id, menu_id, quantity, price_at_order) VALUES (?,?,?,?)',
+                (order_id, menu_id, qty, price)
+            )
         conn.commit()
         return order_id
     except Exception as e:
@@ -106,7 +113,7 @@ def view_my_order(order_id):
         cursur.execute('JOIN order_items FROM menu WHERE id=?', (order_id))
         orders = cursur.fetchall()
         for order in orders:
-            print(f'ออเดอร์: {order}')
+            print(f'order: {order}')
     
     except ValueError:
         pass
@@ -117,23 +124,40 @@ def add_menu(addname, addprice):
     curser = conn.cursor()
     curser.execute('INSERT INTO menu (name, price)'
                    'VALUES(?,?)', (addname, addprice))
-    menu_added = curser
+    menu_added = curser.fetchall()
     conn.commit()
-    print(f"เพิ่ม {addname} - ${addprice} สำเร็จ")
+    for added in menu_added:
+        print(f"add {added} success")
     conn.close()
 
 def list_orders(status=None):
     conn = connect()
-    curser = conn.cursor
+    curser = conn.cursor()
     curser.execute('SELETE * FROM orders WHERE id, customer_name, status, created_at', (status,))
     lists = curser.fetchall()
     for list in lists:
         print(f'{list}')
         conn.close()
+        
+valid_status = {'pending', 'cooking', 'served', 'paid', 'cancelled'}
+allowed_status = {
+    'pending': {'cooking', 'cancelled'},
+    'cooking': {'served'},
+    'served': {'paid'},
+    'paid': set(),
+    'cancelled': set()
+}
+        
+def update_status(order_id, new_status):
+    conn = connect()
+    curser = conn.cursor()
+    if new_status not in valid_status:
+        return 'status worng'
+    curser.execute('UPDATE order SET status=?, WHERE id=?', (order_id, new_status))
     
-login()
+    
+show_menu()
 
-
-
+place_order('adam', )
         
         
