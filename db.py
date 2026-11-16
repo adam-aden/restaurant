@@ -136,6 +136,8 @@ def view_my_order(order_id, print_it=True):
             print(f'{name:<15} x {qty:<3} - {qty * price:<8.2f}$')
         print("=" * 20)
         print(f"{'total':<20} {total:<8.2f}$")
+    finally:
+        conn.close()
             
 #staff
 def add_menu(addname, addprice):
@@ -170,9 +172,10 @@ allowed_status = {
 def update_status(order_id, new_status):
     conn = connect()
     curser = conn.cursor()
+    curser.execute('SELECT order WHERE status=?, WHERE id=?', (order_id, new_status))
     if new_status not in valid_status:
-        return 'status worng'
-    curser.execute('UPDATE order SET status=?, WHERE id=?', (order_id, new_status))
+        return 'order not found'
+    
     
     
 show_menu()
