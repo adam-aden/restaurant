@@ -106,35 +106,35 @@ def place_order(customer_name, items):
     finally:
         conn.close()
         
-def view_my_order(order_id, print_it=True):
+def view_my_order(order_id):
     conn = connect()
     cursur = conn.cursor()
     try:
         cursur.execute(
-            'SELECT id, custumer_name, status, created_at FROM orders WHERE id=?',
+            'SELECT id, customer_name, status, created_at FROM orders WHERE id=?',
             (order_id,)
         )
-        order = cursur.fetchall()
+        order = cursur.fetchone()
         if order is None:
             return 'order not found'
         
         cursur.execute("""
-                       SELECT m.name, oi.quantity, oi.place_at_order
-                       FROM order_item oi
-                       JOIN menu m ON m.id = oi.menu id
+                       SELECT m.name, oi.quantity, oi.price_at_order
+                       FROM order_items oi
+                       JOIN menu m ON m.id = oi.menu_id
                        WHERE oi.order_id = ?
                        ORDER BY oi.id
-                       """, (order_id))
+                       """, (order_id,))
         items = cursur.fetchall()
         total = sum(qty * price for _, qty, price in items)
-        print(f'======order{order[0]}======')
+        print(f'=============order {order[0]}=============')
         print(f'custumer {order[1]}')
         print(f'status {order[2]}')
         print(f'time {order[3]}')
         print('list:')
         for name, qty, price in items:
             print(f'{name:<15} x {qty:<3} - {qty * price:<8.2f}$')
-        print("=" * 20)
+        print("=" * 30)
         print(f"{'total':<20} {total:<8.2f}$")
     finally:
         conn.close()
@@ -154,7 +154,10 @@ def add_menu(addname, addprice):
 def list_orders(status=None):
     conn = connect()
     curser = conn.cursor()
-    curser.execute('SELETE * FROM orders WHERE id, customer_name, status, created_at', (status,))
+    if status is None:
+        curser.execute('SELECT id, customer_name, status, created_at FROM orders')
+    else:
+        curser.execute('SELECT id, customer_name, status, created_at FROM orders WHERE id=?', (status,))
     lists = curser.fetchall()
     for list in lists:
         print(f'{list}')
@@ -166,20 +169,33 @@ allowed_status = {
     'cooking': {'served'},
     'served': {'paid'},
     'paid': set(),
-    'cancelled': set()
+    'cancelled': set(),
 }
         
 def update_status(order_id, new_status):
     conn = connect()
     curser = conn.cursor()
-    curser.execute('SELECT order WHERE status=?, WHERE id=?', (order_id, new_status))
-    if new_status not in valid_status:
-        return 'order not found'
-    
+    try:
+        curser.execute('SELECT status FROM orders WHERE id=?', (order_id,))
+        if new_status not in valid_status:
+            return 'order not found'
+        current = new_status
+        
+        if new_status not in allowed_status[current]:
+            return f"can't change {current} into {new_status}"
+        curser.execute('UPDATE status FROM order WHERE id=?', (current,))
+        update = curser.fetchall()
+        conn.commit()
+        for id, status in update:
+            print(f"{id} - {status}")
+    finally:
+        conn.close()
+
+
     
     
 show_menu()
 
-view_my_order(1)
-        
-        
+view_my_order(3)
+update_status(3, 'cooking')
+list_orders()
