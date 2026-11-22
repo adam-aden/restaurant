@@ -173,29 +173,51 @@ allowed_status = {
 }
         
 def update_status(order_id, new_status):
+    if new_status not in valid_status:
+        return f'status {new_status} is not correct'
+            
     conn = connect()
     curser = conn.cursor()
     try:
         curser.execute('SELECT status FROM orders WHERE id=?', (order_id,))
-        if new_status not in valid_status:
-            return 'order not found'
-        current = new_status
+        row = curser.fetchone()
+        if row is None:
+            return "can't find order"
         
-        if new_status not in allowed_status[current]:
+        current = row[0]
+        allowed = allowed_status[current]
+        
+        if new_status not in allowed:
             return f"can't change {current} into {new_status}"
-        curser.execute('UPDATE status FROM order WHERE id=?', (current,))
-        update = curser.fetchall()
+        
+        curser.execute('UPDATE orders SET status = ? WHERE id = ?',
+                       (new_status, order_id)
+                       )
         conn.commit()
+        
+        curser.execute('SELECT id, status FROM orders ORDER BY id')
+        update = curser.fetchall()
         for id, status in update:
             print(f"{id} - {status}")
+            
     finally:
         conn.close()
 
-
+def toggle_menu(menu_id):
+    conn = connect()
+    curser = conn.cursor()
+    try:
+        curser.execute('UPDATE id SET is_available = NOT is_available WHERE id=?', (menu_id))
+        if menu_id not in id:
+            return f'id {menu_id} not found'
+        update = curser.fetchall()
+        curser.commit()
+        for i in update:
+            print(f'{i}')
+    finally:
+        conn.close()
     
     
-show_menu()
 
-view_my_order(3)
 update_status(3, 'cooking')
-list_orders()
+
