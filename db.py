@@ -108,24 +108,24 @@ def place_order(customer_name, items):
         
 def view_my_order(order_id):
     conn = connect()
-    cursur = conn.cursor()
+    cursor = conn.cursor()
     try:
-        cursur.execute(
+        cursor.execute(
             'SELECT id, customer_name, status, created_at FROM orders WHERE id=?',
             (order_id,)
         )
-        order = cursur.fetchone()
+        order = cursor.fetchone()
         if order is None:
             return 'order not found'
         
-        cursur.execute("""
+        cursor.execute("""
                        SELECT m.name, oi.quantity, oi.price_at_order
                        FROM order_items oi
                        JOIN menu m ON m.id = oi.menu_id
                        WHERE oi.order_id = ?
                        ORDER BY oi.id
                        """, (order_id,))
-        items = cursur.fetchall()
+        items = cursor.fetchall()
         total = sum(qty * price for _, qty, price in items)
         print(f'=============order {order[0]}=============')
         print(f'custumer {order[1]}')
@@ -157,10 +157,10 @@ def list_orders(status=None):
     if status is None:
         curser.execute('SELECT id, customer_name, status, created_at FROM orders')
     else:
-        curser.execute('SELECT id, customer_name, status, created_at FROM orders WHERE id=?', (status,))
+        curser.execute('SELECT id, customer_name, status, created_at FROM orders WHERE status = ?', (status,))
     lists = curser.fetchall()
     for list in lists:
-        print(f'{list}')
+        print(f'{list[0]}. {list[1]}, {list[2]}, {list[3]}')
         conn.close()
         
 valid_status = {'pending', 'cooking', 'served', 'paid', 'cancelled'}
@@ -205,19 +205,17 @@ def update_status(order_id, new_status):
 
 def toggle_menu(menu_id):
     conn = connect()
-    curser = conn.cursor()
+    cursor = conn.cursor()
     try:
-        curser.execute('UPDATE id SET is_available = NOT is_available WHERE id=?', (menu_id))
-        if menu_id not in id:
+        cursor.execute('UPDATE menu SET is_available = NOT is_available WHERE id=?', (menu_id,))
+        if cursor.rowcount == 0:
             return f'id {menu_id} not found'
-        update = curser.fetchall()
-        curser.commit()
-        for i in update:
-            print(f'{i}')
+        conn.commit()
+        print(f"change id({menu_id}) availability toggled")
     finally:
         conn.close()
-    
-    
 
-update_status(3, 'cooking')
-
+def order_summary():
+    pass
+    
+list_orders('pending')
