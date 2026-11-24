@@ -215,7 +215,67 @@ def toggle_menu(menu_id):
     finally:
         conn.close()
 
-def order_summary():
-    pass
+def order_summary(only_paid=True):
+    conn = connect()
+    cursor = conn.cursor()
+    try:
+        sql = """
+             SELECT m.name,
+                    SUM(oi.quantity) AS total_qty,
+                    SUM(oi.quantity * oi.price_at_order) AS total_price
+             FROM order_items oi
+             JOIN menu m ON m.id = oi.menu_id
+             JOIN orders o ON o.id = oi.order_id
+        """
+        params = []
+        if only_paid:
+            sql += "WHERE o.status = ?"
+            params.append('paid')
+        else:
+            sql += "WHERE o.status != ?"
+            params.append('cancalled')
+        
+        sql += "GROUP BY m.id ORDER BY total_price DESC"
+        
+        cursor.execute(sql, tuple(params))
+        rows = cursor.fetchall()
+        
+        if not rows:
+            print("Sales data is not yet available")
+            return
+        
+        print("\n=====abstract======")
+        grand_total = 0
+        for name, qry, price in rows:
+            print(f"{name:<15} x {qry:<3} {price:>10.2f} $")
+            grand_total += price
+        print("-" * 36)
+        print(f"{'all':<20} {grand_total:>10.2f} $")
+        return rows
+    finally:
+        conn.close()
+        
+def custumer_flow():
+    while True:
+        print('1.view your orders 2.order')
+        choose = int(input("answer:"))
+        
+        if 
+        show_menu()
+        user = input('name:')
+        user_items = int(input('food(id):'))
+        user_itemvalue = int(input('food(value):'))
+        place_order(user, [(user_items, user_itemvalue)])
+        
+    #ต่อจาก custumer_flow()
     
-list_orders('pending')
+        
+#UI
+def main():
+    init_db()
+    role = login()
+    if role == "custumer":
+        customer_flow()
+
+list_orders()
+order_summary(only_paid=True)
