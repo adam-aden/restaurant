@@ -294,7 +294,7 @@ def customer_flow():
 
 def staff_flow():
     while True:
-        print('1.add menu 2.list orders 3.update status')
+        print('1.add menu 2.list orders 3.update status 4.toggle menu')
         choose = int(input("answer:"))
         
         if choose == 1:
@@ -318,6 +318,16 @@ def staff_flow():
             update_status(id, sta)
             
         elif choose == 4:
+            while True:
+                list_orders()
+                
+                id = int(input("enter id:"))
+                if not id:
+                    print("enter number")
+                    continue
+                toggle_menu(id)
+                
+                #continue here
             
         
     
