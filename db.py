@@ -255,19 +255,71 @@ def order_summary(only_paid=True):
     finally:
         conn.close()
         
-def custumer_flow():
+def customer_flow():
+    show_menu()
+    
+    items = []
     while True:
-        print('1.view your orders 2.order')
+        print('1.view menu 2.order 3.view your orders 4.exit')
         choose = int(input("answer:"))
         
-        if 
-        show_menu()
-        user = input('name:')
-        user_items = int(input('food(id):'))
-        user_itemvalue = int(input('food(value):'))
-        place_order(user, [(user_items, user_itemvalue)])
+        if choose == 1:
+            show_menu()
+            
+        elif choose == 2:
+            while True:
+                food_id = input('food(id)type done when done:')
+                if food_id.lower() == 'done':
+                    break
+                if not food_id.isdigit():
+                    print('enter number')
+                    continue
+                value = int(input('food(value):'))
+                items.append((int(food_id), value))
+                
+            user = input('name:')
+            order = place_order(user, items)
+            if order is None:
+                print("You haven't ordered yet")
+            else:
+                print(f"your order {order}")
+            
+        elif choose == 3:
+            id = int(input("id"))
+            view_my_order(id)
         
-    #ต่อจาก custumer_flow()
+        elif choose == 4:
+            print('good bye')
+            break
+
+def staff_flow():
+    while True:
+        print('1.add menu 2.list orders 3.update status')
+        choose = int(input("answer:"))
+        
+        if choose == 1:
+            name = input('enter menu name:')
+            price = int(input('enter price:'))
+            add_menu(name, price)
+            
+        elif choose == 2:
+            status = input('enter status:')
+            if not status:
+                pass
+            list_orders()
+        
+        elif choose == 3:
+            list_orders()
+            id = input('enter id order:')
+            
+            print(", ".join(valid_status))
+            sta = input('enter status')
+            
+            update_status(id, sta)
+            
+        elif choose == 4:
+            
+        
     
         
 #UI
@@ -276,6 +328,7 @@ def main():
     role = login()
     if role == "custumer":
         customer_flow()
+    elif role == "staff":
+        staff_flow()
 
-list_orders()
-order_summary(only_paid=True)
+main()
