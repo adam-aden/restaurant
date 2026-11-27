@@ -65,7 +65,7 @@ def login():
                     cursor.execute("SELECT * FROM staff WHERE passcode=?", (passcode,))
                     staff = cursor.fetchone()
                     if staff is not None:
-                        return "staff"
+                        return 'staff'
                 print(f"worng password {2 - attempt} left")
             print("3 time now try again")
     finally:
@@ -289,12 +289,15 @@ def customer_flow():
             view_my_order(id)
         
         elif choose == 4:
-            print('good bye')
+            print('goodbye')
             break
+        
+        else:
+            pass
 
 def staff_flow():
     while True:
-        print('1.add menu 2.list orders 3.update status 4.toggle menu')
+        print('1.add menu 2.list orders 3.update status 4.toggle menu 5.show orders 6.exit')
         choose = int(input("answer:"))
         
         if choose == 1:
@@ -303,11 +306,13 @@ def staff_flow():
             add_menu(name, price)
             
         elif choose == 2:
-            status = input('enter status:')
-            if not status:
-                pass
-            list_orders()
-        
+            while True:
+                status = input('enter status:')
+                if not status:
+                    print('enter status again')
+                    continue
+                list_orders()
+            
         elif choose == 3:
             list_orders()
             id = input('enter id order:')
@@ -318,19 +323,23 @@ def staff_flow():
             update_status(id, sta)
             
         elif choose == 4:
-            while True:
-                list_orders()
-                
-                id = int(input("enter id:"))
-                if not id:
-                    print("enter number")
-                    continue
-                toggle_menu(id)
-                
-                #continue here
+            show_menu()
             
-        
-    
+            id = int(input("enter id:"))
+            if not id:
+                print("enter number")
+                continue
+            toggle_menu(id)
+            
+        elif choose == 5:
+            show_menu()
+            
+        elif choose == 6:
+            print("goodbye")
+            break
+                
+        else:
+            pass
         
 #UI
 def main():
