@@ -297,7 +297,7 @@ def customer_flow():
 
 def staff_flow():
     while True:
-        print('1.add menu 2.list orders 3.update status 4.toggle menu 5.show orders 6.exit')
+        print('1.add menu 2.list orders 3.update status 4.toggle menu 5.show orders 6.order summary 7.exit')
         choose = int(input("answer:"))
         
         if choose == 1:
@@ -307,11 +307,18 @@ def staff_flow():
             
         elif choose == 2:
             while True:
+                print('type all for list all')
+                print(", ".join(valid_status))
                 status = input('enter status:')
-                if not status:
+                if status == "all":
+                    list_orders()
+                    break
+                elif not status:
                     print('enter status again')
                     continue
-                list_orders()
+                elif status:
+                    list_orders(status)
+                    break
             
         elif choose == 3:
             list_orders()
@@ -333,8 +340,12 @@ def staff_flow():
             
         elif choose == 5:
             show_menu()
-            
+        
         elif choose == 6:
+            status = input("enter status")
+            order_summary(status)
+        
+        elif choose == 7:
             print("goodbye")
             break
                 
